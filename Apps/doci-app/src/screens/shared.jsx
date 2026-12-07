@@ -30,7 +30,7 @@ export function MemberCardSheet({ open, onClose }) {
   return (
     <Sheet open={open} onClose={onClose} title="Kartu Member">
       <div className="mcard">
-        <div className="mcard-bg" />
+        <div className="mcard-bg" style={{ backgroundImage: 'url(img/card-bg.png)' }} />
         <div className="mcard-top">
           <img src="img/logo-horizontal-white.png" alt="DOC Indonesia" />
           <Badge kind="ok">Aktif</Badge>
