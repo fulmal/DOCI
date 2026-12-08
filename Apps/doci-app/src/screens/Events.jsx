@@ -22,17 +22,22 @@ function Agenda() {
       <div className="filters"><Chips items={['Semua', ...CATEGORIES]} value={cat} onChange={setCat} /></div>
       <div className="pad stack">
         {list.map((e) => <EventCardBig key={e.id} ev={e} regStatus={regs[e.id]} onClick={() => nav.push('event', { id: e.id })} />)}
-        {!list.length && <Empty icon="calendar" t="Belum ada kegiatan" s="Kegiatan pada kategori ini akan tampil di sini." />}
+        {!list.length && <Empty card icon="calendar" t="Belum ada kegiatan" s="Kegiatan pada kategori ini akan tampil di sini." action="Semua kategori" onAction={() => setCat('Semua')} />}
       </div>
     </>
   );
 }
 
-export const Empty = ({ icon, t, s }) => (
-  <div className="empty"><span><Icon name={icon} size={30} /></span><b>{t}</b><small>{s}</small></div>
+export const Empty = ({ icon, t, s, action, onAction, card }) => (
+  <div className={'empty' + (card ? ' card ev-empty' : '')}>
+    <span><Icon name={icon} size={28} /></span>
+    <b>{t}</b>
+    <small>{s}</small>
+    {action && <button type="button" className="btn sm" onClick={onAction} style={{ marginTop: 10 }}>{action} <Icon name="chevR" size={16} stroke={2.6} /></button>}
+  </div>
 );
 
-function Mine() {
+function Mine({ goAgenda }) {
   const nav = useNav();
   const { regs, cancel, showToast } = useApp();
   const [ticket, setTicket] = useState(null);
@@ -62,7 +67,16 @@ function Mine() {
           </div>
         </div>
       ))}
-      {!upcoming.length && <Empty icon="ticket" t="Belum ada kegiatan mendatang" s="Daftar kegiatan dari tab Agenda." />}
+      {!upcoming.length && (
+        <Empty
+          card
+          icon="calendar"
+          t="Belum ada kegiatan terdaftar"
+          s="Anda belum mendaftar kegiatan mendatang. Pilih touring, riding clinic, atau kopdar di tab Agenda."
+          action="Jelajahi Agenda"
+          onAction={goAgenda}
+        />
+      )}
 
       <SectionTitle>Riwayat</SectionTitle>
       {history.map((e) => (
@@ -76,6 +90,15 @@ function Mine() {
           </div>
         </button>
       ))}
+      {!history.length && (
+        <div className="card empty-mini">
+          <span className="row-ic"><Icon name="ticket" size={20} /></span>
+          <div>
+            <b>Belum ada riwayat kegiatan</b>
+            <small>Kegiatan yang selesai atau dibatalkan akan tercatat di sini.</small>
+          </div>
+        </div>
+      )}
       <div className="safe-gap" />
 
       <TicketSheet ev={ticket} onClose={() => setTicket(null)} />
@@ -99,7 +122,7 @@ export default function Events() {
   return (
     <>
       <Header title="Kegiatan" tabs={['Agenda', 'Kegiatan Saya']} tab={tab} onTab={setTab} />
-      <div className="scroll" key={tab}>{tab === 'Agenda' ? <Agenda /> : <Mine />}<div className="safe-gap" /></div>
+      <div className="scroll" key={tab}>{tab === 'Agenda' ? <Agenda /> : <Mine goAgenda={() => setTab('Agenda')} />}<div className="safe-gap" /></div>
     </>
   );
 }

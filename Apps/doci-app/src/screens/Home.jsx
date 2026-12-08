@@ -143,19 +143,27 @@ export default function Home({ goTab }) {
           ))}
         </div>
 
-        {upcoming && (
-          <>
-            <SectionTitle action="Semua" onAction={() => goTab('Kegiatan')}>Kegiatan Anda</SectionTitle>
-            <button className="card next" onClick={() => nav.push('event', { id: upcoming.id })}>
-              <DateTile iso={upcoming.date} />
-              <div className="next-t">
-                <span className="overline">{upcoming.cat}</span>
-                <b>{upcoming.title}</b>
-                <small><Icon name="clock" size={13} /> {dlong(upcoming.date)} · {upcoming.time}</small>
-              </div>
-              <div className="countdown"><b>{days}</b><small>hari lagi</small></div>
-            </button>
-          </>
+        <SectionTitle action="Semua" onAction={() => goTab('Kegiatan')}>Kegiatan Anda</SectionTitle>
+        {upcoming ? (
+          <button className="card next" onClick={() => nav.push('event', { id: upcoming.id })}>
+            <DateTile iso={upcoming.date} />
+            <div className="next-t">
+              <span className="overline">{upcoming.cat}</span>
+              <b>{upcoming.title}</b>
+              <small><Icon name="clock" size={13} /> {dlong(upcoming.date)} · {upcoming.time}</small>
+            </div>
+            <div className="countdown"><b>{days}</b><small>hari lagi</small></div>
+          </button>
+        ) : (
+          <button className="card next" onClick={() => goTab('Kegiatan')}>
+            <span className="next-ic"><Icon name="calendar" size={24} /></span>
+            <div className="next-t">
+              <span className="overline red">Belum terdaftar</span>
+              <b>Belum ada kegiatan mendatang</b>
+              <small>Pilih touring, riding clinic, atau kopdar DOCI.</small>
+            </div>
+            <span className="next-go">Daftar <Icon name="chevR" size={14} stroke={2.6} /></span>
+          </button>
         )}
 
         <SectionTitle action="Lihat semua" onAction={() => goTab('Komunitas', 'Berita')}>Berita Terbaru</SectionTitle>

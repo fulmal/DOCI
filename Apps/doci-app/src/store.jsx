@@ -51,7 +51,7 @@ export function AppProvider({ children }) {
 
   const value = useMemo(() => ({
     auth, setAuth, photo, setPhoto, lang, setLang, themePref, setThemePref, bikes, setBikes,
-    regs, register, cancel, notifs, setNotifs, unread: notifs.filter((n) => n.unread).length,
+    regs, setRegs, register, cancel, notifs, setNotifs, unread: notifs.filter((n) => n.unread).length,
     sessions, setSessions, gallery, setGallery, toast, showToast,
   }), [auth, photo, lang, themePref, bikes, regs, notifs, sessions, gallery, toast, showToast]);
 

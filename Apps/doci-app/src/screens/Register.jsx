@@ -13,9 +13,69 @@ const METHODS = [
   { id: 'ewallet', n: 'E-Wallet', s: 'GoPay, OVO, DANA, ShopeePay', i: 'phone' },
 ];
 const REG_TYPES = [
-  { id: 'new', label: 'Member baru', sub: 'Pendaftaran anggota baru DOC Indonesia' },
-  { id: 'renew', label: 'Perpanjangan member lama', sub: 'Perpanjang masa aktif & iuran tahunan' },
-  { id: 'lifetime', label: 'Lifetime member (member lama)', sub: 'Pengajuan status bebas iuran 10 tahun' },
+  {
+    id: 'new',
+    label: 'Member baru',
+    sub: 'Pendaftaran anggota baru DOC Indonesia',
+    term: 'Pendaftaran + iuran 12 bulan pertama',
+    price: 1500000,
+    priceLabel: 'Rp 1.500.000',
+    summary: 'Paket lengkap untuk pemilik Ducati yang baru bergabung sebagai anggota resmi DOC Indonesia.',
+    benefits: [
+      'Kartu Member Digital & kode QR verifikasi resmi DOCI',
+      'Sudah termasuk biaya pendaftaran + iuran 12 bulan pertama',
+      'Akses penuh kegiatan Touring, Riding Clinic, Track Day & Komunitas',
+      'Merchandise selamat datang resmi DOC Indonesia',
+    ],
+    reqs: [
+      'Kode referensi (6 karakter) dari pengurus atau member aktif',
+      'Nomor WhatsApp aktif untuk verifikasi OTP',
+      'Foto KTP, SIM C aktif, dan foto STNK Ducati (maks. 5 motor)',
+    ],
+    meta: '7 langkah · Pembayaran otomatis',
+  },
+  {
+    id: 'renew',
+    label: 'Perpanjangan member lama',
+    sub: 'Perpanjang masa aktif & iuran tahunan',
+    term: 'Early Bird 2027 · berlaku 12 bulan',
+    price: 750000,
+    oldPrice: 900000,
+    priceLabel: 'Rp 750.000',
+    badge: 'Hemat Rp 150rb',
+    summary: 'Perpanjangan keanggotaan tahunan bagi member yang sudah terdaftar di DOC Indonesia.',
+    benefits: [
+      'Perpanjangan status keanggotaan aktif selama 12 bulan penuh',
+      'Harga promo Early Bird Rp 750.000 (tarif normal Rp 900.000)',
+      'Menjaga streak tahun berturut-turut menuju Lifetime Member',
+    ],
+    reqs: [
+      'Nomor WhatsApp terdaftar untuk verifikasi OTP',
+      'Nomor Member DOCI lama (mis. DOCI-2019-0427)',
+    ],
+    meta: '4 langkah · Verifikasi instan',
+  },
+  {
+    id: 'lifetime',
+    label: 'Lifetime member (member lama)',
+    sub: 'Pengajuan status bebas iuran 10 tahun',
+    term: 'Aktif minimal 10 tahun berturut-turut',
+    price: 0,
+    priceLabel: 'Gratis',
+    badge: 'Bebas iuran',
+    summary: 'Status kehormatan bagi member setia DOCI dengan keanggotaan aktif minimal 10 tahun tanpa putus.',
+    benefits: [
+      'Bebas biaya iuran tahunan DOC Indonesia seumur hidup',
+      'Badge & status Lifetime Member pada profil dan kartu digital',
+      'Akses penuh seluruh kegiatan & prioritas check-in event',
+    ],
+    reqs: [
+      'Nomor WhatsApp & nomor member lama untuk verifikasi OTP',
+      'Tahun bergabung ≤ 2017 (minimal 10 tahun aktif)',
+      'Foto kartu member lama atau bukti keanggotaan terdahulu',
+    ],
+    meta: '4 langkah · Tanpa biaya',
+  },
 ];
 const STEPS_BY_TYPE = {
   new: [
@@ -145,7 +205,7 @@ async function checkStnkFile(file) {
 const FErr = ({ msg }) => msg ? <span className="reg-err" role="alert"><Icon name="alert" size={14} />{msg}</span> : null;
 
 export default function Register({ onBack }) {
-  const { setAuth, setPhoto, showToast } = useApp();
+  const { setAuth, setPhoto, setRegs, showToast } = useApp();
   const [stage, setStage] = useState('type'); // 'type' | 'form' | 'pay' | 'done'
   const [stepIdx, setStepIdx] = useState(0);
   const [draft, setDraft] = useState(loadDraft);
@@ -164,6 +224,7 @@ export default function Register({ onBack }) {
   const [docProg, setDocProg] = useState({});
   const [rmVeh, setRmVeh] = useState(null);
   const [docModal, setDocModal] = useState(null);
+  const [typeInfo, setTypeInfo] = useState(null);
 
   // Payment & invoice
   const [method, setMethod] = useState('qris');
@@ -372,6 +433,7 @@ export default function Register({ onBack }) {
 
   const finishAndEnter = () => {
     if (draft.photo) setPhoto(draft.photo);
+    if (draft.regType === 'new') setRegs({});
     localStorage.removeItem('doci_reg_draft');
     setAuth(true);
     showToast(`Selamat datang di DOC Indonesia, ${(draft.fullName || 'Revy').split(' ')[0]}!`);
@@ -971,16 +1033,36 @@ export default function Register({ onBack }) {
           {stage === 'type' && (
             <>
               <h2 className="grp" style={{ marginTop: 4 }}><span className="bar" />Pilih Jenis Pendaftaran</h2>
-              <div className="methods" style={{ marginTop: 12 }}>
-                {REG_TYPES.map((rt) => (
-                  <button key={rt.id} type="button" className={'method' + (draft.regType === rt.id ? ' on' : '')} onClick={() => { setF('regType', rt.id); setStepIdx(0); setErrs({}); }}>
-                    <i className="radio" />
-                    <span><b>{rt.label}</b><small>{rt.sub}</small></span>
-                  </button>
-                ))}
+              <div className="reg-types">
+                {REG_TYPES.map((rt) => {
+                  const on = draft.regType === rt.id;
+                  return (
+                    <div key={rt.id} className={'reg-type' + (on ? ' on' : '')}>
+                      <button type="button" className="reg-type-main" onClick={() => { setF('regType', rt.id); setStepIdx(0); setErrs({}); }}>
+                        <div className="reg-type-top">
+                          <i className="radio" />
+                          <div className="reg-type-title">
+                            <b>{rt.label}</b>
+                            <small>{rt.sub}</small>
+                          </div>
+                        </div>
+                        <div className="reg-type-foot">
+                          <span className="reg-type-term">{rt.term}</span>
+                          <span className={'reg-type-price' + (rt.price === 0 ? ' free' : '')}>
+                            {rt.oldPrice && <s>{idr(rt.oldPrice)}</s>}
+                            <b>{rt.priceLabel}</b>
+                          </span>
+                        </div>
+                      </button>
+                      <button type="button" className="reg-type-info" onClick={() => setTypeInfo(rt)} aria-label={`Info detail ${rt.label}`}>
+                        <Icon name="info" size={14} stroke={2.2} /> Detail
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
-              <button type="button" className="btn block" style={{ marginTop: 10 }} onClick={() => { setStepIdx(0); setStage('form'); }}>
-                Lanjut
+              <button type="button" className="btn block" onClick={() => { setStepIdx(0); setStage('form'); }}>
+                Lanjut · {(REG_TYPES.find((r) => r.id === draft.regType) || REG_TYPES[0]).priceLabel}
               </button>
               <p className="hint center" style={{ marginTop: 16 }}>Sudah punya akun member? <a href="#" onClick={(e) => { e.preventDefault(); onBack(); }}>Masuk</a></p>
             </>
@@ -1143,6 +1225,35 @@ export default function Register({ onBack }) {
           </p>
           <button className="btn block" style={{ marginTop: 18 }} onClick={() => setDocModal(null)}>Mengerti</button>
         </div>
+      </Sheet>
+
+      <Sheet open={!!typeInfo} onClose={() => setTypeInfo(null)} title={typeInfo?.label || ''}>
+        {typeInfo && (
+          <div className="sheet-pad">
+            <div className="reg-info-hero">
+              <div className={'reg-info-price' + (typeInfo.price === 0 ? ' free' : '')}>
+                <div>
+                  {typeInfo.oldPrice && <s>{idr(typeInfo.oldPrice)}</s>}
+                  <b>{typeInfo.priceLabel}</b>
+                </div>
+                {typeInfo.badge && <Badge kind={typeInfo.price === 0 ? 'ok' : 'red'}>{typeInfo.badge}</Badge>}
+              </div>
+              <small className="reg-help">{typeInfo.term} · {typeInfo.meta}</small>
+            </div>
+            <p className="body">{typeInfo.summary}</p>
+            <h4 className="reg-info-h">Yang Anda Dapatkan</h4>
+            <ul className="checks">
+              {typeInfo.benefits.map((b) => <li key={b}><Icon name="check" size={16} stroke={3} />{b}</li>)}
+            </ul>
+            <h4 className="reg-info-h">Syarat yang Perlu Disiapkan</h4>
+            <ul className="checks reqs">
+              {typeInfo.reqs.map((r) => <li key={r}><Icon name="doc" size={16} />{r}</li>)}
+            </ul>
+            <button type="button" className="btn block" style={{ marginTop: 20 }} onClick={() => { setF('regType', typeInfo.id); setStepIdx(0); setErrs({}); setTypeInfo(null); }}>
+              Pilih {typeInfo.label}
+            </button>
+          </div>
+        )}
       </Sheet>
     </div>
   );
